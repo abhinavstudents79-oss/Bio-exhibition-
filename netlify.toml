@@ -3,6 +3,12 @@
   publish = "dist"
 
 [[redirects]]
+  from = "/vppt"
+  to = "https://limewire.com/d/mmgbj#B8Wbvqd8FR"
+  status = 302
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

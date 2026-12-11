@@ -950,6 +950,51 @@ function readCurrentRoute(): { pathname: string; search: string } {
   };
 }
 
+const EXTERNAL_REDIRECTS: Record<string, string> = {
+  '/vppt': 'https://limewire.com/d/mmgbj#B8Wbvqd8FR',
+};
+
+function ExternalRedirectPage({
+  targetUrl,
+  onNavigate,
+}: {
+  targetUrl: string;
+  onNavigate: (path: string) => void;
+}) {
+  useEffect(() => {
+    window.location.replace(targetUrl);
+  }, [targetUrl]);
+
+  return (
+    <div className="min-h-screen bg-[#EEF2F6] flex items-center justify-center p-6">
+      <div className="bg-white border border-slate-200 rounded-xl p-8 max-w-md w-full text-center shadow-xs space-y-4">
+        <h1 className="font-display text-lg font-bold text-slate-950">
+          Redirecting...
+        </h1>
+        <p className="text-xs text-slate-600 break-all">
+          Opening <span className="font-mono text-[#005493]">{targetUrl}</span>
+        </p>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 pt-1">
+          <a
+            href={targetUrl}
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] text-xs font-semibold text-white bg-[#005493] hover:bg-[#003f70] rounded-lg whitespace-nowrap"
+          >
+            Continue to Destination
+          </a>
+          <button
+            type="button"
+            onClick={() => onNavigate('/')}
+            className="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg whitespace-nowrap"
+          >
+            Back Home
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [route, setRoute] = useState<{ pathname: string; search: string }>(() =>
     readCurrentRoute()
@@ -982,8 +1027,18 @@ export default function App() {
     route.pathname.length > 1
       ? route.pathname.replace(/\/+$/, '')
       : route.pathname;
+  const lowerPath = cleanPath.toLowerCase();
 
-  if (cleanPath === '/new') {
+  if (EXTERNAL_REDIRECTS[lowerPath]) {
+    return (
+      <ExternalRedirectPage
+        targetUrl={EXTERNAL_REDIRECTS[lowerPath]}
+        onNavigate={navigate}
+      />
+    );
+  }
+
+  if (lowerPath === '/new') {
     const params = new URLSearchParams(route.search);
     const initialSlug = params.get('name') || '';
     return (

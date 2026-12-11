@@ -50,6 +50,7 @@ const DB_VERSION = 1;
 
 export const RESERVED_SLUGS = new Set([
   'new',
+  'vppt',
   'api',
   'assets',
   'public',
