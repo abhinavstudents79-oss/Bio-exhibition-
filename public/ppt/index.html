@@ -1192,11 +1192,15 @@
         if (!document.fullscreenElement) {
           const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
           if (req) {
-            req.call(el).then(() => {
-              fsToast.classList.add('hidden');
-            }).catch(() => {
-              // Browser requires user gesture; keep toast visible
-            });
+            try {
+              Promise.resolve(req.call(el)).then(() => {
+                fsToast.classList.add('hidden');
+              }).catch(() => {
+                // Browser requires user gesture; keep toast visible
+              });
+            } catch (err) {
+              // Fullscreen not allowed here; keep toast visible
+            }
           }
         }
       }
@@ -1211,10 +1215,6 @@
         }
       }
 
-      // Attempt automatic fullscreen immediately on load
-      window.addEventListener('load', () => {
-        enterFullscreen();
-      });
 
       // Also trigger fullscreen on first click/key anywhere if blocked on load
       function handleFirstGesture() {
