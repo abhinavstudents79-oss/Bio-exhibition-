@@ -5,7 +5,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { toPng } from 'html-to-image';
+import { toJpeg, toPng } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import {
   PathologyReport,
@@ -44,6 +44,7 @@ import {
   loadReportsVault,
   upsertReportInVault,
 } from './utils/localReportStorage';
+import { evaluateAllVitals } from './utils/rangeEvaluator';
 
 const LOCAL_STORAGE_KEY = ACTIVE_REPORT_STORAGE_KEY;
 
@@ -72,6 +73,9 @@ function loadInitialReportFromStorage(): PathologyReport {
         ...parsed.patient,
       },
       showBarcode: parsed.showBarcode ?? true,
+      remarksHeightPx: parsed.remarksHeightPx ?? 68,
+      autoSyncRemarks: parsed.autoSyncRemarks ?? true,
+      showStatusColumn: parsed.showStatusColumn ?? true,
     };
   } catch (err) {
     console.warn('Could not restore saved report from localStorage:', err);
@@ -238,6 +242,10 @@ export default function App() {
   };
 
   const handleFillSampleData = () => {
+    const sampleVitals: VitalSignBox[] = JSON.parse(
+      JSON.stringify(DEFAULT_VITALS_VERTICAL_SAMPLE)
+    );
+    const evaluated = evaluateAllVitals(sampleVitals);
     setReport((prev) => ({
       ...prev,
       patient: {
@@ -246,16 +254,75 @@ export default function App() {
         date: '28/10/2026',
         reportNo: 'PHY-2026-0104',
       },
-      vitals: JSON.parse(JSON.stringify(DEFAULT_VITALS_VERTICAL_SAMPLE)),
+      vitals: sampleVitals,
       generalRemarks:
-        'All physical parameters are within healthy athletic wellness range.',
+        evaluated.autoRemarksText ||
+        'All parameters are normal and within standard reference limits.',
     }));
+  };
+
+  const buildCompressedA4Pdf = async (
+    el: HTMLDivElement,
+    pixelRatio: number,
+    quality: number
+  ) => {
+    const dataUrl = await toJpeg(el, {
+      quality,
+      pixelRatio,
+      backgroundColor: '#FFFFFF',
+      width: 794,
+    });
+
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+      compress: true,
+    });
+
+    const pdfWidth = 210;
+    const pdfPageHeight = 297;
+    const imgProps = pdf.getImageProperties(dataUrl);
+    const renderedHeightMm = (imgProps.height * pdfWidth) / imgProps.width;
+
+    let heightLeft = renderedHeightMm;
+    let position = 0;
+
+    pdf.addImage(
+      dataUrl,
+      'JPEG',
+      0,
+      position,
+      pdfWidth,
+      renderedHeightMm,
+      undefined,
+      'MEDIUM'
+    );
+    heightLeft -= pdfPageHeight;
+
+    while (heightLeft > 4) {
+      position = heightLeft - renderedHeightMm;
+      pdf.addPage();
+      pdf.addImage(
+        dataUrl,
+        'JPEG',
+        0,
+        position,
+        pdfWidth,
+        renderedHeightMm,
+        undefined,
+        'MEDIUM'
+      );
+      heightLeft -= pdfPageHeight;
+    }
+
+    return pdf;
   };
 
   const handleDownloadPdf = async () => {
     if (isExporting) return;
     setIsExporting(true);
-    setExportStatusMessage('Calibrating A4 210×297mm PDF...');
+    setExportStatusMessage('Optimizing Compact A4 PDF (< 1 MB)...');
 
     const previousView = viewMode;
     const previousPreview = isPreviewMode;
@@ -273,45 +340,31 @@ export default function App() {
 
       el.classList.add('exporting-pdf');
 
-      const dataUrl = await toPng(el, {
-        quality: 1.0,
-        pixelRatio: 2.5,
-        backgroundColor: '#FFFFFF',
-        width: 794,
-      });
+      // Primary crisp pass: ~250KB - 550KB typical size
+      let pdf = await buildCompressedA4Pdf(el, 1.75, 0.82);
+      let pdfBlob = pdf.output('blob');
+
+      // Adaptive safety compression if heavy uploaded logos push size near 1MB
+      if (pdfBlob.size > 950 * 1024) {
+        pdf = await buildCompressedA4Pdf(el, 1.4, 0.72);
+        pdfBlob = pdf.output('blob');
+      }
+
+      if (pdfBlob.size > 980 * 1024) {
+        pdf = await buildCompressedA4Pdf(el, 1.2, 0.65);
+        pdfBlob = pdf.output('blob');
+      }
 
       el.classList.remove('exporting-pdf');
-
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-      });
-
-      const pdfWidth = 210;
-      const pdfPageHeight = 297;
-      const imgProps = pdf.getImageProperties(dataUrl);
-      const renderedHeightMm = (imgProps.height * pdfWidth) / imgProps.width;
-
-      let heightLeft = renderedHeightMm;
-      let position = 0;
-
-      pdf.addImage(dataUrl, 'PNG', 0, position, pdfWidth, renderedHeightMm);
-      heightLeft -= pdfPageHeight;
-
-      while (heightLeft > 4) {
-        position = heightLeft - renderedHeightMm;
-        pdf.addPage();
-        pdf.addImage(dataUrl, 'PNG', 0, position, pdfWidth, renderedHeightMm);
-        heightLeft -= pdfPageHeight;
-      }
 
       const safeName = (report.patient.patientName || 'blank-sheet')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-');
       pdf.save(`physical-report-${safeName}-a4.pdf`);
-      setExportStatusMessage('A4 PDF Downloaded');
-      setTimeout(() => setExportStatusMessage(null), 3000);
+
+      const sizeKb = Math.max(1, Math.round(pdfBlob.size / 1024));
+      setExportStatusMessage(`A4 PDF Downloaded (${sizeKb} KB)`);
+      setTimeout(() => setExportStatusMessage(null), 3500);
     } catch (err) {
       console.error('Failed to generate PDF:', err);
       setExportStatusMessage('PDF Export Failed');
@@ -401,7 +454,7 @@ export default function App() {
       : 'max-w-[1440px]';
 
   return (
-    <div className="min-h-screen bg-slate-200 text-slate-900 pb-20 md:pb-12">
+    <div className="min-h-screen bg-[#EEF2F6] text-slate-900 pb-20 md:pb-12">
       {/* Hidden File Inputs for Quick Top-Left Club & Top-Right School Logo Uploads */}
       <input
         ref={leftClubInputRef}
@@ -667,7 +720,9 @@ export default function App() {
       </div>
 
       {/* MAIN WORKSPACE CONTAINER (Mobile, Tablet & Laptop Responsive) */}
-      <main className={`mx-auto mt-3 px-2.5 sm:px-5 ${containerMaxWidth}`}>
+      <main
+        className={`print-reset-wrapper mx-auto mt-3.5 px-2.5 sm:px-5 ${containerMaxWidth}`}
+      >
         <AnimatePresence mode="wait">
           {viewMode === WorkspaceViewMode.DASHBOARD && (
             <motion.div
@@ -676,6 +731,7 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.16 }}
+              className="no-print"
             >
               <CreatorDashboard
                 report={report}
@@ -697,7 +753,7 @@ export default function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="grid grid-cols-12 gap-6 items-start"
+              className="print-reset-wrapper grid grid-cols-12 gap-6 items-start"
             >
               <div className="col-span-12 xl:col-span-5 no-print">
                 <CreatorDashboard
@@ -714,14 +770,14 @@ export default function App() {
 
               <div
                 ref={a4ViewportWrapperRef}
-                className="col-span-12 xl:col-span-7 w-full flex justify-center xl:sticky xl:top-16 overflow-hidden"
+                className="a4-print-stage col-span-12 xl:col-span-7 w-full flex justify-center xl:sticky xl:top-16 overflow-hidden"
               >
                 <div
                   style={{
                     width: `${794 * autoScale}px`,
                     minHeight: `${1123 * autoScale}px`,
                   }}
-                  className="relative"
+                  className="a4-scale-outer relative"
                 >
                   <div
                     style={{
@@ -729,7 +785,7 @@ export default function App() {
                         autoScale !== 1 ? `scale(${autoScale})` : undefined,
                       transformOrigin: 'top left',
                     }}
-                    className="transition-transform duration-150"
+                    className="a4-scale-inner transition-transform duration-150"
                   >
                     <A4ReportSheet
                       report={report}
@@ -752,14 +808,14 @@ export default function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
               ref={a4ViewportWrapperRef}
-              className="w-full flex justify-center overflow-hidden"
+              className="a4-print-stage w-full flex justify-center overflow-hidden"
             >
               <div
                 style={{
                   width: `${794 * autoScale}px`,
                   minHeight: `${1123 * autoScale}px`,
                 }}
-                className="relative"
+                className="a4-scale-outer relative"
               >
                 <div
                   style={{
@@ -767,7 +823,7 @@ export default function App() {
                       autoScale !== 1 ? `scale(${autoScale})` : undefined,
                     transformOrigin: 'top left',
                   }}
-                  className="transition-transform duration-150"
+                  className="a4-scale-inner transition-transform duration-150"
                 >
                   <A4ReportSheet
                     report={report}
@@ -783,10 +839,10 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      {/* MOBILE BOTTOM NAVIGATION BAR (< 768px, Thumb-Zone Ergonomic & <15% Viewport Cap) */}
+      {/* MOBILE BOTTOM NAVIGATION BAR (< 768px, Thumb-Zone Ergonomic & Permanently Hidden During Print) */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-300 grid grid-cols-4 items-center h-14 no-print"
+        className="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-300 grid grid-cols-4 items-center h-14 no-print print:hidden"
       >
         <button
           type="button"

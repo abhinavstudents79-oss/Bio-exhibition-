@@ -9,11 +9,12 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #E2E8F0;
+    background-color: #EEF2F6;
     color: #0F172A;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, .font-display {
@@ -46,19 +47,22 @@
 .inline-edit-input {
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 3px;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  border-radius: 4px;
+  transition: border-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.inline-edit-input:hover {
+.inline-edit-input:hover:not([readonly]) {
   border-color: #CBD5E1;
-  background-color: rgba(248, 250, 252, 0.8);
+  background-color: rgba(248, 250, 252, 0.85);
 }
 
-.inline-edit-input:focus {
+.inline-edit-input:focus:not([readonly]) {
   outline: none;
   border-color: #2563EB;
   background-color: #EFF6FF;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
 }
 
 /* Hide UI chrome during export or print */
@@ -69,32 +73,118 @@
 .exporting-pdf .inline-edit-input {
   border-color: transparent !important;
   background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.exporting-pdf textarea {
+  resize: none !important;
 }
 
 @page {
   size: A4 portrait;
-  margin: 0;
+  margin: 0mm;
 }
 
 @media print {
-  html, body {
-    width: 210mm;
-    height: 297mm;
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    height: auto !important;
     background: #FFFFFF !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: visible !important;
   }
 
-  .no-print, .no-export {
+  /* Permanently hide mobile navigation bar, toolbars, drawers, and edit chrome during print */
+  .no-print,
+  .no-export,
+  .mobile-bottom-nav,
+  nav[aria-label="Mobile Navigation"],
+  header {
     display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    position: static !important;
+  }
+
+  /* Reset responsive containers & mobile auto-scale transforms so A4 prints 1:1 without clipping */
+  main,
+  .print-reset-wrapper,
+  .a4-print-stage,
+  .a4-scale-outer,
+  .a4-scale-inner {
+    width: 210mm !important;
+    max-width: 210mm !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    overflow: visible !important;
+    display: block !important;
+    position: static !important;
   }
 
   .a4-sheet {
     width: 210mm !important;
     min-height: 297mm !important;
+    max-width: 210mm !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
+    padding: 0 !important;
     transform: none !important;
+    overflow: visible !important;
+    page-break-after: auto;
+  }
+
+  /* Ensure generated report headers, barcode, table rows, and footer scale cleanly without clipping */
+  .a4-report-header,
+  .a4-barcode-container,
+  .a4-report-footer,
+  .a4-remarks-section {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    overflow: visible !important;
+  }
+
+  .a4-report-header {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .a4-barcode-container {
+    max-width: 100% !important;
+    flex-shrink: 0 !important;
+  }
+
+  .a4-barcode-container svg {
+    max-width: 100% !important;
+    height: auto !important;
+    shape-rendering: crispEdges !important;
+  }
+
+  .a4-sheet table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .a4-sheet textarea {
+    resize: none !important;
+    overflow: hidden !important;
+  }
+
+  .inline-edit-input {
+    border-color: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
   }
 }

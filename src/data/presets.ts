@@ -216,6 +216,9 @@ export const DEFAULT_HEADER = {
   secondaryAccentColor: '#94A3B8',
   showClubWatermark: true,
   watermarkOpacity: 0.08,
+  headerStyle: 'curved_wave' as const,
+  tableStyle: 'bordered_boxes' as const,
+  showPageBorder: false,
 };
 
 export const PRESET_REPORTS: Record<string, PathologyReport> = {
@@ -232,6 +235,9 @@ export const PRESET_REPORTS: Record<string, PathologyReport> = {
     vitalsTitle: 'PHYSICAL VITALS & BODY COMPOSITION ASSESSMENT (VERTICAL)',
     vitals: JSON.parse(JSON.stringify(DEFAULT_VITALS_VERTICAL_BLANK)),
     generalRemarks: '',
+    remarksHeightPx: 68,
+    autoSyncRemarks: true,
+    showStatusColumn: true,
     nonMedicalDisclaimer:
       'DISCLAIMER: THIS IS NOT FOR MEDICAL PURPOSE. This physical assessment report is generated strictly for general fitness, sports club, and school wellness awareness only.',
     showReferenceColumn: true,
@@ -252,7 +258,10 @@ export const PRESET_REPORTS: Record<string, PathologyReport> = {
     vitalsTitle: 'PHYSICAL VITALS & BODY COMPOSITION ASSESSMENT (VERTICAL)',
     vitals: JSON.parse(JSON.stringify(DEFAULT_VITALS_VERTICAL_SAMPLE)),
     generalRemarks:
-      'All physical parameters are within healthy athletic wellness range.',
+      'All parameters are normal and within standard reference limits.',
+    remarksHeightPx: 68,
+    autoSyncRemarks: true,
+    showStatusColumn: true,
     nonMedicalDisclaimer:
       'DISCLAIMER: THIS IS NOT FOR MEDICAL PURPOSE. This physical assessment report is generated strictly for general fitness, sports club, and school wellness awareness only.',
     showReferenceColumn: true,
@@ -262,12 +271,15 @@ export const PRESET_REPORTS: Record<string, PathologyReport> = {
 
   redcliffe_vertical: {
     id: 'redcliffe_vertical',
-    templateName: 'Redcliffe Style — Navy & Coral Vertical Physical Sheet',
+    templateName: 'Redcliffe Executive — Navy & Crimson Clinical Dossier',
     header: {
       ...DEFAULT_HEADER,
       brandTheme: 'redcliffe',
       accentColor: '#0A2540',
       secondaryAccentColor: '#E11D48',
+      headerStyle: 'executive_split',
+      tableStyle: 'striped_clinical',
+      showPageBorder: true,
     },
     patient: {
       patientName: '',
@@ -278,6 +290,40 @@ export const PRESET_REPORTS: Record<string, PathologyReport> = {
     vitalsTitle: 'PHYSICAL VITALS & BODY COMPOSITION ASSESSMENT (VERTICAL)',
     vitals: JSON.parse(JSON.stringify(DEFAULT_VITALS_VERTICAL_BLANK)),
     generalRemarks: '',
+    remarksHeightPx: 68,
+    autoSyncRemarks: true,
+    showStatusColumn: true,
+    nonMedicalDisclaimer:
+      'DISCLAIMER: THIS IS NOT FOR MEDICAL PURPOSE. This physical assessment report is generated strictly for general fitness, sports club, and school wellness awareness only.',
+    showReferenceColumn: true,
+    showBarcode: true,
+    density: DensityMode.STANDARD,
+  },
+
+  lalpath_framed: {
+    id: 'lalpath_framed',
+    templateName: 'Lal PathLabs Framed — Cobalt & Gold Institutional Report',
+    header: {
+      ...DEFAULT_HEADER,
+      brandTheme: 'lalpath',
+      accentColor: '#004B8D',
+      secondaryAccentColor: '#D97706',
+      headerStyle: 'clinical_framed',
+      tableStyle: 'modern_cards',
+      showPageBorder: true,
+    },
+    patient: {
+      patientName: '',
+      ageSex: '',
+      date: '28/10/2026',
+      reportNo: 'LPL-2026-309',
+    },
+    vitalsTitle: 'PHYSICAL VITALS & BODY COMPOSITION ASSESSMENT (VERTICAL)',
+    vitals: JSON.parse(JSON.stringify(DEFAULT_VITALS_VERTICAL_BLANK)),
+    generalRemarks: '',
+    remarksHeightPx: 68,
+    autoSyncRemarks: true,
+    showStatusColumn: true,
     nonMedicalDisclaimer:
       'DISCLAIMER: THIS IS NOT FOR MEDICAL PURPOSE. This physical assessment report is generated strictly for general fitness, sports club, and school wellness awareness only.',
     showReferenceColumn: true,

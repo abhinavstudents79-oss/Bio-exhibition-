@@ -237,15 +237,16 @@ export const AutoReportBarcode: React.FC<{
 
   return (
     <div
-      className="inline-flex flex-col items-center bg-white px-2.5 py-1.5 rounded border border-slate-300 shadow-2xs shrink-0"
+      className="a4-barcode-container inline-flex flex-col items-center bg-white px-2.5 py-1.5 rounded border border-slate-300 shadow-2xs shrink-0"
       title={`Scannable Code-39 Barcode: *${cleanCode}*`}
     >
       <svg
         width={widthPx}
         height={heightPx}
         viewBox={`0 0 ${totalUnits} 32`}
-        preserveAspectRatio="none"
-        className="block"
+        preserveAspectRatio="xMidYMid meet"
+        shapeRendering="crispEdges"
+        className="block max-w-full"
       >
         <rect width={totalUnits} height={32} fill="#FFFFFF" />
         {modules.map((mod, idx) => {
@@ -264,7 +265,7 @@ export const AutoReportBarcode: React.FC<{
           );
         })}
       </svg>
-      <span className="font-mono text-[9px] font-bold tracking-widest text-slate-800 mt-0.5 uppercase tabular-nums">
+      <span className="font-mono text-[9px] font-bold tracking-widest text-slate-800 mt-0.5 uppercase tabular-nums leading-none">
         *{cleanCode}*
       </span>
     </div>

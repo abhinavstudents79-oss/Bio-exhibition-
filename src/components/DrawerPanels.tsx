@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   DensityMode,
   PathologyReport,
+  ReportHeaderStyle,
+  ReportTableStyle,
   VitalSignBox,
 } from '../types/pathology';
 import {
@@ -31,21 +33,33 @@ const BRAND_THEMES = [
   },
   {
     id: 'redcliffe' as const,
-    name: 'Redcliffe Smart Navy & Coral',
+    name: 'Redcliffe Smart Navy & Crimson',
     primary: '#0A2540',
     secondary: '#E11D48',
   },
   {
     id: 'lalpath' as const,
-    name: 'Lal PathLabs Blue & Gold',
+    name: 'Lal PathLabs Cobalt & Gold',
     primary: '#004B8D',
-    secondary: '#F59E0B',
+    secondary: '#D97706',
   },
   {
     id: 'clinical' as const,
     name: 'Wellness Emerald Teal',
     primary: '#0F766E',
     secondary: '#10B981',
+  },
+  {
+    id: 'burgundy' as const,
+    name: 'Imperial Burgundy & Amber',
+    primary: '#7C2D12',
+    secondary: '#B45309',
+  },
+  {
+    id: 'obsidian_indigo' as const,
+    name: 'Obsidian Slate & Indigo',
+    primary: '#1E293B',
+    secondary: '#4F46E5',
   },
   {
     id: 'monochrome' as const,
@@ -69,6 +83,13 @@ export const DrawerPanels: React.FC<DrawerPanelsProps> = ({
   );
   const [jsonError, setJsonError] = useState<string | null>(null);
   const [copiedJson, setCopiedJson] = useState(false);
+
+  useEffect(() => {
+    if (activeDrawer === 'json') {
+      setJsonText(JSON.stringify(report, null, 2));
+      setJsonError(null);
+    }
+  }, [activeDrawer, report]);
 
   if (!activeDrawer) return null;
 
@@ -394,6 +415,112 @@ export const DrawerPanels: React.FC<DrawerPanelsProps> = ({
                     className="rounded border-slate-300 text-blue-600"
                   />
                 </label>
+
+                <label className="flex items-center justify-between p-2.5 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-50">
+                  <span className="text-xs font-medium text-slate-700">
+                    Show Limit Status Column (Normal / High / Low)
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={report.showStatusColumn !== false}
+                    onChange={(e) =>
+                      onUpdateReport({
+                        ...report,
+                        showStatusColumn: e.target.checked,
+                      })
+                    }
+                    className="rounded border-slate-300 text-blue-600"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-2.5 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-50">
+                  <span className="text-xs font-medium text-slate-700">
+                    Show Institutional Page Frame Border
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(report.header.showPageBorder)}
+                    onChange={(e) =>
+                      onUpdateReport({
+                        ...report,
+                        header: {
+                          ...report.header,
+                          showPageBorder: e.target.checked,
+                        },
+                      })
+                    }
+                    className="rounded border-slate-300 text-blue-600"
+                  />
+                </label>
+              </div>
+
+              {/* Header Layout Style */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-2">
+                  Report Header UI Layout
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: 'curved_wave', label: 'Curved Wave' },
+                      { id: 'executive_split', label: 'Executive Split' },
+                      { id: 'clinical_framed', label: 'Clinical Framed' },
+                      { id: 'minimal_swiss', label: 'Minimal Swiss' },
+                    ] as Array<{ id: ReportHeaderStyle; label: string }>
+                  ).map((h) => (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() =>
+                        onUpdateReport({
+                          ...report,
+                          header: { ...report.header, headerStyle: h.id },
+                        })
+                      }
+                      className={`px-3 py-2 text-xs font-medium rounded-md border ${
+                        (report.header.headerStyle || 'curved_wave') === h.id
+                          ? 'border-blue-600 bg-blue-50 text-blue-900'
+                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {h.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Table UI Style */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-800 mb-2">
+                  Parameter Table UI Style
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: 'bordered_boxes', label: 'Boxed Grid' },
+                      { id: 'striped_clinical', label: 'Striped' },
+                      { id: 'modern_cards', label: 'Chambers' },
+                    ] as Array<{ id: ReportTableStyle; label: string }>
+                  ).map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() =>
+                        onUpdateReport({
+                          ...report,
+                          header: { ...report.header, tableStyle: t.id },
+                        })
+                      }
+                      className={`px-2.5 py-2 text-xs font-medium rounded-md border ${
+                        (report.header.tableStyle || 'bordered_boxes') === t.id
+                          ? 'border-blue-600 bg-blue-50 text-blue-900'
+                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Letterhead Theme Palette */}

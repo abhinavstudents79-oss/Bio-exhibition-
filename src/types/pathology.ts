@@ -15,7 +15,20 @@ export type ReportBrandTheme =
   | 'redcliffe'
   | 'lalpath'
   | 'clinical'
+  | 'burgundy'
+  | 'obsidian_indigo'
   | 'monochrome';
+
+export type ReportHeaderStyle =
+  | 'curved_wave'
+  | 'executive_split'
+  | 'clinical_framed'
+  | 'minimal_swiss';
+
+export type ReportTableStyle =
+  | 'bordered_boxes'
+  | 'striped_clinical'
+  | 'modern_cards';
 
 export interface VitalSignBox {
   id: string;
@@ -42,6 +55,9 @@ export interface LabHeaderConfig {
   secondaryAccentColor: string;
   showClubWatermark: boolean;
   watermarkOpacity: number;
+  headerStyle?: ReportHeaderStyle;
+  tableStyle?: ReportTableStyle;
+  showPageBorder?: boolean;
 }
 
 export interface PatientDemographics {
@@ -59,6 +75,9 @@ export interface PathologyReport {
   vitalsTitle: string;
   vitals: VitalSignBox[];
   generalRemarks: string;
+  remarksHeightPx?: number;
+  autoSyncRemarks?: boolean;
+  showStatusColumn?: boolean;
   nonMedicalDisclaimer: string;
   showReferenceColumn: boolean;
   showBarcode: boolean;
