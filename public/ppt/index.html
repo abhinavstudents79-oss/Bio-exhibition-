@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GD Global Medical Camp — Class 11 Exhibition</title>
+  <style>
+    :root {
+      --bg-dark: #071921;
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --primary: #0b6e75;
+      --primary-light: #139a9f;
+      --accent: #e63946;
+      --accent-soft: #fff0f1;
+      --mint: #e8f7f5;
+      --text-main: #102a36;
+      --text-muted: #4a6572;
+      --gold: #f4a261;
+      --shadow: 0 24px 60px rgba(4, 24, 34, 0.35);
+      --transition-speed: 0.65s;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      background: radial-gradient(circle at top right, #0f3d4c, #06161e 75%);
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    /* Presentation Stage */
+    #presentation-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* Ambient Medical Background Pattern */
+    .bg-pulse {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        radial-gradient(rgba(19, 154, 159, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Slide Container */
+    .slides-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1360px;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100vh - 48px);
+      z-index: 1;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96) translateY(14px);
+      transition: opacity var(--transition-speed) cubic-bezier(0.22, 1, 0.36, 1),
+                  transform var(--transition-speed) cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility var(--transition-speed);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 44px 56px;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1) translateY(0);
+      z-index: 2;
+    }
+
+    /* Top Header Bar inside each slide */
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #e6f0f2;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--mint);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 7px 16px;
+      border-radius: 999px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.6; }
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .brand-mini img {
+      height: 34px;
+      width: auto;
+      border-radius: 6px;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid #edf4f6;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .slide-counter {
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--mint);
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+
+    /* Typography */
+    h1.hero-title {
+      font-size: clamp(2.6rem, 4.5vw, 4.2rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    h2.slide-title {
+      font-size: clamp(1.9rem, 3vw, 2.75rem);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.18;
+      margin-bottom: 16px;
+    }
+
+    p.lead-text {
+      font-size: clamp(1.08rem, 1.5vw, 1.35rem);
+      line-height: 1.65;
+      color: #2d4754;
+    }
+
+    /* Hero Slide 1 Special Styling */
+    .slide-hero {
+      background: linear-gradient(125deg, #062836 0%, #0b5d69 55%, #118a91 100%);
+      color: #ffffff;
+      padding: 48px 60px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .hero-meta-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .hero-meta-card {
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 12px 18px;
+    }
+
+    .hero-meta-card span {
+      display: block;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9be7ea;
+      margin-bottom: 3px;
+    }
+
+    .hero-meta-card strong {
+      font-size: 1.05rem;
+      color: #ffffff;
+    }
+
+    .hero-visual {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-visual img.school-photo {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 20px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-heart-badge {
+      position: absolute;
+      bottom: -22px;
+      left: -20px;
+      width: 115px;
+      height: 115px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatY 3.5s ease-in-out infinite;
+    }
+
+    .hero-heart-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Two-column Content + Photo Layout */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .split-layout.reverse .visual-box {
+      order: -1;
+    }
+
+    .visual-box {
+      width: 100%;
+      height: 100%;
+      max-height: 410px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 14px 34px rgba(11, 110, 117, 0.15);
+      border: 1px solid #d9ecef;
+      background: #f4fbfc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visual-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .visual-box.contain img {
+      object-fit: contain;
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .highlight-callout {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-left: 5px solid var(--primary);
+      background: var(--mint);
+      border-radius: 0 14px 14px 0;
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    .highlight-callout.alert {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      color: #a61c28;
+    }
+
+    /* 3 Cards Grid (Slide 4 & Slide 11) */
+    .three-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      width: 100%;
+    }
+
+    .info-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f3fafb 100%);
+      border: 2px solid #dceff2;
+      border-radius: 20px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(11, 110, 117, 0.08);
+      transition: transform 0.3s ease;
+    }
+
+    .info-card .card-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 18px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+    }
+
+    .info-card h3 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .info-card .big-metric {
+      font-size: clamp(2.1rem, 3.2vw, 3rem);
+      font-weight: 800;
+      color: var(--accent);
+      margin: 12px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .info-card .unit-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Healthy Habits 4-Card Grid (Slide 12) */
+    .four-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      width: 100%;
+    }
+
+    .habit-card {
+      background: #f5fbfc;
+      border: 2px solid #d7eef1;
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .habit-icon-circle {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      padding: 18px;
+    }
+
+    .habit-icon-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .habit-card h3 {
+      font-size: 1.35rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .habit-card p {
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Team Grid (Slide 13) */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      width: 100%;
+    }
+
+    .member-card {
+      background: linear-gradient(145deg, #f3fafb, #ffffff);
+      border: 2px solid #d5ecef;
+      border-radius: 18px;
+      padding: 22px 16px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(11, 110, 117, 0.06);
+    }
+
+    .member-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    .member-card h4 {
+      font-size: 1.18rem;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .member-card span {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* FAQ List (Slide 14) */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .faq-item {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      background: #f5fbfc;
+      border: 1.5px solid #d5ecef;
+      border-radius: 18px;
+      padding: 20px 26px;
+    }
+
+    .faq-num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--primary);
+      min-width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .faq-content h3 {
+      font-size: 1.25rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .faq-content p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    /* Thank You Slide 15 */
+    .slide-thanks {
+      background: linear-gradient(135deg, #072a38 0%, #0b6e75 100%);
+      color: #ffffff;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .thanks-box {
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .thanks-logo {
+      width: 96px;
+      height: 96px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .thanks-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Floating Auto-Hide Control Dock */
+    #control-dock {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(7, 25, 33, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 100;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    #control-dock.hidden-dock {
+      opacity: 0;
+      transform: translate(-50%, 24px);
+      pointer-events: none;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn.primary-ctrl {
+      background: var(--primary-light);
+    }
+
+    .ctrl-btn.primary-ctrl:hover {
+      background: #17b3b9;
+    }
+
+    .speed-select {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .speed-select option {
+      background: #071921;
+      color: #ffffff;
+    }
+
+    /* Top Progress Bar */
+    #autoplay-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 5px;
+      width: 0%;
+      background: linear-gradient(90deg, #139a9f, #f4a261, #e63946);
+      z-index: 200;
+      transition: width 0.1s linear;
+    }
+
+    /* Fullscreen prompt banner (only shows if browser blocks automatic fullscreen without gesture) */
+    #fs-toast {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      background: rgba(7, 25, 33, 0.9);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 150;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      transition: opacity 0.35s ease;
+    }
+
+    #fs-toast.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="autoplay-progress-bar"></div>
+  <div class="bg-pulse"></div>
+
+  <div id="fs-toast" title="Click anywhere or press F for Fullscreen">
+    <span>⛶ Click anywhere or press <strong>F</strong> for Fullscreen</span>
+  </div>
+
+  <main id="presentation-stage">
+    <div class="slides-wrapper">
+
+      <!-- SLIDE 1: TITLE -->
+      <section class="slide slide-hero active" data-slide="1">
+        <div class="hero-grid">
+          <div>
+            <div class="badge-pill" style="background: rgba(255,255,255,0.16); color: #fff; margin-bottom: 20px;">
+              <span class="badge-dot"></span> GD Global School • Exhibition
+            </div>
+            <h1 class="hero-title">Medical Camp</h1>
+            <p class="lead-text" style="color: #d9f3f5; max-width: 560px;">
+              A student-led community health screening initiative bringing accessible vital checks and preventive health awareness to everyone.
+            </p>
+            <div class="hero-meta-cards">
+              <div class="hero-meta-card">
+                <span>Presented By</span>
+                <strong>Abhinav</strong>
+              </div>
+              <div class="hero-meta-card">
+                <span>Club</span>
+                <strong>GD Global Medical Camp</strong>
+              </div>
+              <div class="hero-meta-card">
+                <span>Exhibition</span>
+                <strong>Class 11</strong>
+              </div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <img src="/ppt/assets/image3.jpeg" alt="GD Global School" class="school-photo" />
+            <div class="hero-heart-badge">
+              <img src="/ppt/assets/image2.png" alt="Medical Heart Emblem" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: ABOUT -->
+      <section class="slide" data-slide="2">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> About</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout">
+            <div>
+              <h2 class="slide-title">What is the camp?</h2>
+              <p class="lead-text">
+                A free check-up for students, teachers and families. Each station measures one vital sign and explains what the number means in plain language.
+              </p>
+              <div class="highlight-callout alert">
+                Important Note: No diagnosis is given at camp; anyone outside the normal range is referred to a doctor.
+              </div>
+            </div>
+            <div class="visual-box">
+              <img src="/ppt/assets/image4.jpeg" alt="Free Medical Camp" />
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">02 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: CAMP -->
+      <section class="slide" data-slide="3">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Camp</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout reverse">
+            <div>
+              <h2 class="slide-title">Our club camp</h2>
+              <p class="lead-text">
+                Run by the GD Global Medical Camp club for Class 11, this free camp brings basic health checks to everyone in the school community.
+              </p>
+              <div class="highlight-callout">
+                Open to all students, faculty members, and visiting families across separate screening stations.
+              </div>
+            </div>
+            <div class="visual-box">
+              <img src="/ppt/assets/image7.jpeg" alt="Club Camp Screening" />
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">03 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: OVERVIEW -->
+      <section class="slide" data-slide="4">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Overview</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body" style="flex-direction: column; align-items: stretch; justify-content: center;">
+          <h2 class="slide-title" style="text-align: center; margin-bottom: 28px;">Three Groups of Checks</h2>
+          <div class="three-grid">
+            <div class="info-card">
+              <div class="card-icon">📏</div>
+              <h3>Body</h3>
+              <p class="lead-text">Height, weight and BMI show body size.</p>
+            </div>
+            <div class="info-card">
+              <div class="card-icon" style="background: var(--accent);">❤️</div>
+              <h3>Heart</h3>
+              <p class="lead-text">Blood pressure and pulse show how the heart works.</p>
+            </div>
+            <div class="info-card">
+              <div class="card-icon" style="background: #1d6fa5;">🩸</div>
+              <h3>Blood</h3>
+              <p class="lead-text">Blood group and blood sugar come from one small sample.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">04 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: BLOOD PRESSURE -->
+      <section class="slide" data-slide="5">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Vital Sign</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout reverse">
+            <div>
+              <h2 class="slide-title">Blood Pressure</h2>
+              <p class="lead-text">
+                Measured with a cuff on the upper arm, in <strong>mmHg</strong>. The top number (systolic) is pressure when the heart beats; the bottom (diastolic) is pressure between beats.
+              </p>
+              <div class="highlight-callout">
+                Under <strong>120/80 mmHg</strong> is normal. <strong>130/80 or above</strong> needs a doctor's advice.
+              </div>
+            </div>
+            <div class="visual-box">
+              <img src="/ppt/assets/image12.jpeg" alt="Blood Pressure Cuff Measurement" />
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">05 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: BODY MASS INDEX -->
+      <section class="slide" data-slide="6">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Body Size</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout reverse">
+            <div>
+              <h2 class="slide-title">Body Mass Index (BMI)</h2>
+              <p class="lead-text">
+                <strong>BMI = weight (kg) ÷ height (m)²</strong>. Under 18.5 is underweight, 18.5 to 24.9 is normal, 25 to 29.9 is overweight, and 30 or above is obesity.
+              </p>
+              <div class="highlight-callout">
+                Example: 60 kg at 1.70 m gives a BMI of <strong>20.8 kg/m²</strong> (Normal).
+              </div>
+            </div>
+            <div class="visual-box contain">
+              <img src="/ppt/assets/image15.jpeg" alt="BMI Chart" />
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">06 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: HEIGHT & WEIGHT -->
+      <section class="slide" data-slide="7">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Measurements</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout reverse">
+            <div>
+              <h2 class="slide-title">Height &amp; Weight</h2>
+              <p class="lead-text">
+                <strong>Height:</strong> stand straight, heels together, head level, no shoes, read in centimetres.<br/><br/>
+                <strong>Weight:</strong> use a calibrated scale in light clothes with empty pockets, recorded in kilograms.
+              </p>
+              <div class="highlight-callout">
+                Both measurements feed directly into calculating your accurate BMI.
+              </div>
+            </div>
+            <div class="visual-box contain">
+              <img src="/ppt/assets/image16.jpeg" alt="Height Measurement Posture" />
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">07 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: PULSE & HEARTBEAT -->
+      <section class="slide" data-slide="8">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Heart Rate</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout reverse">
+            <div>
+              <h2 class="slide-title">Pulse &amp; Heartbeat</h2>
+              <p class="lead-text">
+                Your pulse is the wave you feel in an artery as the heart pumps. Sit relaxed, press two fingers on the inside of the wrist, count for 15 seconds and multiply by four.
+              </p>
+              <div class="highlight-callout">
+                Resting adult range: <strong>60 to 100 beats per minute (bpm)</strong>.
+              </div>
+            </div>
+            <div class="visual-box">
+              <img src="/ppt/assets/image17.jpeg" alt="Checking Radial Pulse" />
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">08 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: BLOOD GROUP -->
+      <section class="slide" data-slide="9">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Blood Test</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout reverse">
+            <div>
+              <h2 class="slide-title">Blood Group</h2>
+              <p class="lead-text">
+                Blood groups are <strong>A, B, AB and O</strong>, each with a Rh factor of positive or negative. Group is found by mixing a sample with test serum.
+              </p>
+              <div class="highlight-callout alert">
+                <strong>O negative (O−)</strong> is the universal donor for red blood cells.
+              </div>
+            </div>
+            <div class="visual-box">
+              <img src="/ppt/assets/image18.jpeg" alt="Blood Grouping Slide Test" />
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">09 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: BLOOD GLUCOSE -->
+      <section class="slide" data-slide="10">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Glucometer</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout reverse">
+            <div>
+              <h2 class="slide-title">Blood Glucose</h2>
+              <p class="lead-text">
+                A glucometer reads blood sugar from one small drop. Fasting ranges: <strong>70 to 99 mg/dL</strong> normal, <strong>100 to 125</strong> prediabetes range, <strong>126 and above</strong> diabetes range.
+              </p>
+              <div class="highlight-callout alert">
+                A screening reading only; a doctor confirms any medical diagnosis.
+              </div>
+            </div>
+            <div class="visual-box">
+              <img src="/ppt/assets/image19.jpeg" alt="Glucometer Blood Sugar Reading" />
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">10 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: RANGES -->
+      <section class="slide" data-slide="11">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Ranges</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body" style="flex-direction: column; justify-content: center;">
+          <h2 class="slide-title" style="text-align: center; margin-bottom: 24px;">Normal Numbers for Adults</h2>
+          <div class="three-grid">
+            <div class="info-card">
+              <div class="unit-label">Blood Sugar (Fasting)</div>
+              <div class="big-metric">70–99</div>
+              <p style="font-weight: 700; color: var(--primary);">mg/dL</p>
+            </div>
+            <div class="info-card">
+              <div class="unit-label">Body Mass Index (BMI)</div>
+              <div class="big-metric">18.5–24.9</div>
+              <p style="font-weight: 700; color: var(--primary);">kg/m²</p>
+            </div>
+            <div class="info-card">
+              <div class="unit-label">Resting Pulse Rate</div>
+              <div class="big-metric">60–100</div>
+              <p style="font-weight: 700; color: var(--primary);">beats per minute</p>
+            </div>
+          </div>
+          <p class="lead-text" style="text-align: center; margin-top: 22px; font-size: 1.08rem;">
+            Pulse in beats per minute, BMI in kg/m², sugar in mg/dL. Adult resting ranges; your doctor decides what is right for you.
+          </p>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">11 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: DAILY CARE / HEALTHY HABITS -->
+      <section class="slide" data-slide="12">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Daily Care</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body" style="flex-direction: column; justify-content: center;">
+          <h2 class="slide-title" style="text-align: center; margin-bottom: 26px;">Healthy Habits</h2>
+          <div class="four-grid">
+            <div class="habit-card">
+              <div class="habit-icon-circle"><img src="/ppt/assets/image35.png" alt="Mask" /></div>
+              <h3>Mask</h3>
+              <p>Wear a mask in crowded rooms.</p>
+            </div>
+            <div class="habit-card">
+              <div class="habit-icon-circle"><img src="/ppt/assets/image29.png" alt="Clothes" /></div>
+              <h3>Clothes</h3>
+              <p>Wear fresh, clean clothes every day.</p>
+            </div>
+            <div class="habit-card">
+              <div class="habit-icon-circle"><img src="/ppt/assets/image27.png" alt="Eat Well" /></div>
+              <h3>Eat Well</h3>
+              <p>Fruit, vegetables and plenty of water.</p>
+            </div>
+            <div class="habit-card">
+              <div class="habit-icon-circle"><img src="/ppt/assets/image25.png" alt="Hands" /></div>
+              <h3>Hands</h3>
+              <p>Wash before meals and after touching surfaces.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">12 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: MEMBERS -->
+      <section class="slide" data-slide="13">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> Members</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body" style="flex-direction: column; justify-content: center;">
+          <h2 class="slide-title" style="text-align: center; margin-bottom: 24px;">Our Club Team</h2>
+          <div class="team-grid">
+            <div class="member-card"><div class="member-avatar">AY</div><h4>Ankur Yadav</h4><span>Club Member</span></div>
+            <div class="member-card"><div class="member-avatar">AY</div><h4>Anshika Yadav</h4><span>Club Member</span></div>
+            <div class="member-card"><div class="member-avatar">SR</div><h4>Srishti</h4><span>Club Member</span></div>
+            <div class="member-card"><div class="member-avatar">SW</div><h4>Swapnil</h4><span>Club Member</span></div>
+            <div class="member-card"><div class="member-avatar">JA</div><h4>Janhavi</h4><span>Club Member</span></div>
+            <div class="member-card"><div class="member-avatar">SO</div><h4>Soumya</h4><span>Club Member</span></div>
+            <div class="member-card"><div class="member-avatar">AL</div><h4>Allima</h4><span>Club Member</span></div>
+            <div class="member-card"><div class="member-avatar" style="background: var(--accent);">AB</div><h4>Abhinav</h4><span>Presenter &amp; Member</span></div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">13 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: FAQ -->
+      <section class="slide" data-slide="14">
+        <div class="slide-top">
+          <div class="badge-pill"><span class="badge-dot"></span> FAQ</div>
+          <div class="brand-mini"><img src="/ppt/assets/image1.png" alt="Logo" /> GD Global Medical Camp</div>
+        </div>
+        <div class="slide-body" style="flex-direction: column; justify-content: center;">
+          <h2 class="slide-title" style="margin-bottom: 18px;">Questions Visitors Ask</h2>
+          <div class="faq-list">
+            <div class="faq-item">
+              <div class="faq-num">01</div>
+              <div class="faq-content">
+                <h3>Is the camp free to attend?</h3>
+                <p>Yes. The club runs it free for students, teachers and families.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-num">02</div>
+              <div class="faq-content">
+                <h3>Do I need to fast before the blood sugar test?</h3>
+                <p>For a fasting reading, skip food for about 8 hours. Volunteers will confirm before the test.</p>
+              </div>
+            </div>
+            <div class="faq-item">
+              <div class="faq-num">03</div>
+              <div class="faq-content">
+                <h3>Will I get a diagnosis at camp?</h3>
+                <p>No. Readings outside the normal range are referred to a doctor.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GD Global School • Class 11 Exhibition</span>
+          <span class="slide-counter">14 / 15</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: THANK YOU -->
+      <section class="slide slide-thanks" data-slide="15">
+        <div class="thanks-box">
+          <div class="thanks-logo">
+            <img src="/ppt/assets/image1.png" alt="GD Global School Logo" />
+          </div>
+          <div class="badge-pill" style="background: rgba(255,255,255,0.16); color: #fff;">
+            Class 11 Exhibition • GD Global Medical Camp
+          </div>
+          <h1 class="hero-title" style="margin-bottom: 6px;">Thank You</h1>
+          <p class="lead-text" style="color: #d9f3f5;">
+            Questions? Ask a club volunteer at the desk.
+          </p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Floating Controls -->
+  <div id="control-dock">
+    <button class="ctrl-btn" id="btn-prev" title="Previous Slide (Left Arrow)">◀ Prev</button>
+    <button class="ctrl-btn primary-ctrl" id="btn-play" title="Play / Pause (Space)">⏸ Pause</button>
+    <button class="ctrl-btn" id="btn-next" title="Next Slide (Right Arrow)">Next ▶</button>
+    <select class="speed-select" id="speed-select" title="Slide Duration">
+      <option value="4000">4s / slide</option>
+      <option value="6000" selected>6s / slide</option>
+      <option value="8000">8s / slide</option>
+      <option value="12000">12s / slide</option>
+    </select>
+    <button class="ctrl-btn" id="btn-fs" title="Toggle Fullscreen (F)">⛶ Fullscreen</button>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+      let isPlaying = true;
+      let slideDuration = 6000;
+      let elapsed = 0;
+      let lastTick = performance.now();
+
+      const progressBar = document.getElementById('autoplay-progress-bar');
+      const btnPlay = document.getElementById('btn-play');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnFs = document.getElementById('btn-fs');
+      const speedSelect = document.getElementById('speed-select');
+      const dock = document.getElementById('control-dock');
+      const fsToast = document.getElementById('fs-toast');
+
+      function showSlide(index) {
+        currentIndex = (index + totalSlides) % totalSlides;
+        slides.forEach((s, idx) => {
+          s.classList.toggle('active', idx === currentIndex);
+        });
+        elapsed = 0;
+        progressBar.style.width = '0%';
+      }
+
+      function nextSlide() {
+        showSlide(currentIndex + 1);
+      }
+
+      function prevSlide() {
+        showSlide(currentIndex - 1);
+      }
+
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        btnPlay.innerHTML = isPlaying ? '⏸ Pause' : '▶ Play';
+        lastTick = performance.now();
+      }
+
+      function enterFullscreen() {
+        const el = document.documentElement;
+        if (!document.fullscreenElement) {
+          const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+          if (req) {
+            try {
+              Promise.resolve(req.call(el)).then(() => {
+                fsToast.classList.add('hidden');
+              }).catch(() => {
+                // Browser requires user gesture; keep toast visible
+              });
+            } catch (err) {
+              // Fullscreen not allowed here; keep toast visible
+            }
+          }
+        }
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          enterFullscreen();
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        }
+      }
+
+
+      // Also trigger fullscreen on first click/key anywhere if blocked on load
+      function handleFirstGesture() {
+        if (!document.fullscreenElement) {
+          enterFullscreen();
+        }
+        fsToast.classList.add('hidden');
+      }
+
+      fsToast.addEventListener('click', handleFirstGesture);
+      document.addEventListener('click', (e) => {
+        if (!dock.contains(e.target) && !document.fullscreenElement) {
+          enterFullscreen();
+        }
+      }, { once: true });
+
+      document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) {
+          btnFs.innerHTML = '🗗 Exit Fullscreen';
+          fsToast.classList.add('hidden');
+        } else {
+          btnFs.innerHTML = '⛶ Fullscreen';
+        }
+      });
+
+      // Controls
+      btnPlay.addEventListener('click', togglePlay);
+      btnNext.addEventListener('click', nextSlide);
+      btnPrev.addEventListener('click', prevSlide);
+      btnFs.addEventListener('click', toggleFullscreen);
+
+      speedSelect.addEventListener('change', (e) => {
+        slideDuration = parseInt(e.target.value, 10);
+        elapsed = 0;
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          nextSlide();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          prevSlide();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.key.toLowerCase() === 'f') {
+          toggleFullscreen();
+        }
+      });
+
+      // Auto-hide control dock after 3.5 seconds of mouse inactivity
+      let idleTimer;
+      function resetIdleTimer() {
+        dock.classList.remove('hidden-dock');
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          dock.classList.add('hidden-dock');
+        }, 3500);
+      }
+      document.addEventListener('mousemove', resetIdleTimer);
+      resetIdleTimer();
+
+      // Smooth Autoplay Loop
+      function loop(now) {
+        const dt = now - lastTick;
+        lastTick = now;
+
+        if (isPlaying) {
+          elapsed += dt;
+          const pct = Math.min((elapsed / slideDuration) * 100, 100);
+          progressBar.style.width = pct + '%';
+
+          if (elapsed >= slideDuration) {
+            nextSlide();
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
