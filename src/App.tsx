@@ -19,6 +19,8 @@ import {
 import { A4ReportSheet } from './components/A4ReportSheet';
 import { CreatorDashboard } from './components/CreatorDashboard';
 import { ActiveDrawer, DrawerPanels } from './components/DrawerPanels';
+import { DeployStudioPage } from './components/DeployStudioPage';
+import { DeployedSiteViewer } from './components/DeployedSiteViewer';
 import {
   Download,
   Printer,
@@ -83,7 +85,11 @@ function loadInitialReportFromStorage(): PathologyReport {
   }
 }
 
-export default function App() {
+function PathoLabStudio({
+  onNavigate,
+}: {
+  onNavigate: (path: string) => void;
+}) {
   const [report, setReport] = useState<PathologyReport>(() =>
     loadInitialReportFromStorage()
   );
@@ -518,6 +524,13 @@ export default function App() {
             >
               JSON Data
             </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/new')}
+              className="hover:text-slate-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Deploy
+            </button>
           </nav>
 
           {/* Zone 3: 1 primary action */}
@@ -900,4 +913,94 @@ export default function App() {
       />
     </div>
   );
+}
+
+function readCurrentRoute(): { pathname: string; search: string } {
+  if (typeof window === 'undefined') {
+    return { pathname: '/', search: '' };
+  }
+
+  // Support GitHub Pages 404 redirect query (?p=/new or ?p=/my-site)
+  const params = new URLSearchParams(window.location.search);
+  const redirectedPath = params.get('p');
+  if (
+    redirectedPath &&
+    redirectedPath.startsWith('/') &&
+    !redirectedPath.startsWith('//')
+  ) {
+    try {
+      window.history.replaceState({}, '', redirectedPath);
+    } catch {
+      // Ignore history restriction
+    }
+    const [p, s] = redirectedPath.split('?');
+    return { pathname: p || '/', search: s ? `?${s}` : '' };
+  }
+
+  // Also support hash-based routes like #/new or #/my-site
+  if (window.location.hash.startsWith('#/')) {
+    const hashPath = window.location.hash.slice(1);
+    const [p, s] = hashPath.split('?');
+    return { pathname: p || '/', search: s ? `?${s}` : '' };
+  }
+
+  return {
+    pathname: window.location.pathname || '/',
+    search: window.location.search || '',
+  };
+}
+
+export default function App() {
+  const [route, setRoute] = useState<{ pathname: string; search: string }>(() =>
+    readCurrentRoute()
+  );
+
+  useEffect(() => {
+    const syncRoute = () => setRoute(readCurrentRoute());
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  const navigate = (nextPath: string) => {
+    const normalized = nextPath.startsWith('/') ? nextPath : `/${nextPath}`;
+    try {
+      window.history.pushState({}, '', normalized);
+    } catch {
+      window.location.hash = `#${normalized}`;
+    }
+    const [p, s] = normalized.split('?');
+    setRoute({ pathname: p || '/', search: s ? `?${s}` : '' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Normalize trailing slashes for clean route matching
+  const cleanPath =
+    route.pathname.length > 1
+      ? route.pathname.replace(/\/+$/, '')
+      : route.pathname;
+
+  if (cleanPath === '/new') {
+    const params = new URLSearchParams(route.search);
+    const initialSlug = params.get('name') || '';
+    return (
+      <DeployStudioPage initialSlug={initialSlug} onNavigate={navigate} />
+    );
+  }
+
+  if (
+    cleanPath !== '/' &&
+    cleanPath !== '/index.html' &&
+    !cleanPath.startsWith('/assets/')
+  ) {
+    const slug = decodeURIComponent(cleanPath.slice(1).split('/')[0] || '');
+    if (slug) {
+      return <DeployedSiteViewer slug={slug} onNavigate={navigate} />;
+    }
+  }
+
+  return <PathoLabStudio onNavigate={navigate} />;
 }
