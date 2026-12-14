@@ -5,8 +5,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { toJpeg, toPng } from 'html-to-image';
-import { jsPDF } from 'jspdf';
+import { toPng } from 'html-to-image';
+import { generateNativeA4Pdf } from './utils/nativePdfGenerator';
 import {
   PathologyReport,
   VitalSignBox,
@@ -131,6 +131,125 @@ function PathoLabStudio({
       console.warn('localStorage quota or write error:', err);
     }
   }, [report]);
+
+  // Suppress third-party host badges (such as "Powered by Netlify") during print / Save as PDF
+  const suppressedPrintNodesRef = useRef<
+    Array<{
+      el: HTMLElement;
+      prevDisplay: string;
+      prevDisplayPriority: string;
+      prevVisibility: string;
+      prevVisibilityPriority: string;
+      prevOpacity: string;
+      prevOpacityPriority: string;
+      prevHidden: HTMLElement['hidden'];
+    }>
+  >([]);
+
+  const hideExternalOverlaysForPrint = () => {
+    if (typeof document === 'undefined') return;
+    if (suppressedPrintNodesRef.current.length > 0) return;
+
+    const candidates = new Set<HTMLElement>();
+    const rootEl = document.getElementById('root');
+
+    // 1. Any direct child of <html> other than <head> and <body>
+    Array.from(document.documentElement.children).forEach((child) => {
+      const tag = child.tagName.toLowerCase();
+      if (tag === 'head' || tag === 'body' || tag === 'script' || tag === 'style') {
+        return;
+      }
+      if (child instanceof HTMLElement) {
+        candidates.add(child);
+      }
+    });
+
+    // 2. Any direct child of <body> other than #root (Netlify injects its floating badge here)
+    Array.from(document.body.children).forEach((child) => {
+      if (child === rootEl) return;
+      const tag = child.tagName.toLowerCase();
+      if (tag === 'script' || tag === 'style' || tag === 'link') return;
+      if (child instanceof HTMLElement) {
+        candidates.add(child);
+      }
+    });
+
+    // 3. Any Netlify badge/link/iframe anywhere in document
+    document
+      .querySelectorAll(
+        'iframe, [id*="netlify" i], [class*="netlify" i], [data-netlify-badge], netlify-badge, a[href*="netlify.com" i], a[href*="netlify.app" i]'
+      )
+      .forEach((node) => {
+        if (node instanceof HTMLElement && !node.closest('.a4-sheet')) {
+          candidates.add(node);
+        }
+      });
+
+    const saved: typeof suppressedPrintNodesRef.current = [];
+    candidates.forEach((el) => {
+      saved.push({
+        el,
+        prevDisplay: el.style.getPropertyValue('display'),
+        prevDisplayPriority: el.style.getPropertyPriority('display'),
+        prevVisibility: el.style.getPropertyValue('visibility'),
+        prevVisibilityPriority: el.style.getPropertyPriority('visibility'),
+        prevOpacity: el.style.getPropertyValue('opacity'),
+        prevOpacityPriority: el.style.getPropertyPriority('opacity'),
+        prevHidden: el.hidden,
+      });
+      el.style.setProperty('display', 'none', 'important');
+      el.style.setProperty('visibility', 'hidden', 'important');
+      el.style.setProperty('opacity', '0', 'important');
+      el.hidden = true;
+    });
+    suppressedPrintNodesRef.current = saved;
+  };
+
+  const restoreExternalOverlaysAfterPrint = () => {
+    const saved = suppressedPrintNodesRef.current;
+    if (!saved.length) return;
+    saved.forEach((item) => {
+      if (item.prevDisplay) {
+        item.el.style.setProperty(
+          'display',
+          item.prevDisplay,
+          item.prevDisplayPriority
+        );
+      } else {
+        item.el.style.removeProperty('display');
+      }
+      if (item.prevVisibility) {
+        item.el.style.setProperty(
+          'visibility',
+          item.prevVisibility,
+          item.prevVisibilityPriority
+        );
+      } else {
+        item.el.style.removeProperty('visibility');
+      }
+      if (item.prevOpacity) {
+        item.el.style.setProperty(
+          'opacity',
+          item.prevOpacity,
+          item.prevOpacityPriority
+        );
+      } else {
+        item.el.style.removeProperty('opacity');
+      }
+      item.el.hidden = item.prevHidden;
+    });
+    suppressedPrintNodesRef.current = [];
+  };
+
+  useEffect(() => {
+    window.addEventListener('beforeprint', hideExternalOverlaysForPrint);
+    window.addEventListener('afterprint', restoreExternalOverlaysAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', hideExternalOverlaysForPrint);
+      window.removeEventListener('afterprint', restoreExternalOverlaysAfterPrint);
+      restoreExternalOverlaysAfterPrint();
+    };
+  }, []);
 
   // Automatically calculate scale so the 794px A4 sheet fits any mobile, tablet, or laptop container without clipping
   useEffect(() => {
@@ -267,120 +386,29 @@ function PathoLabStudio({
     }));
   };
 
-  const buildCompressedA4Pdf = async (
-    el: HTMLDivElement,
-    pixelRatio: number,
-    quality: number
-  ) => {
-    const dataUrl = await toJpeg(el, {
-      quality,
-      pixelRatio,
-      backgroundColor: '#FFFFFF',
-      width: 794,
-    });
-
-    const pdf = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: 'a4',
-      compress: true,
-    });
-
-    const pdfWidth = 210;
-    const pdfPageHeight = 297;
-    const imgProps = pdf.getImageProperties(dataUrl);
-    const renderedHeightMm = (imgProps.height * pdfWidth) / imgProps.width;
-
-    let heightLeft = renderedHeightMm;
-    let position = 0;
-
-    pdf.addImage(
-      dataUrl,
-      'JPEG',
-      0,
-      position,
-      pdfWidth,
-      renderedHeightMm,
-      undefined,
-      'MEDIUM'
-    );
-    heightLeft -= pdfPageHeight;
-
-    while (heightLeft > 4) {
-      position = heightLeft - renderedHeightMm;
-      pdf.addPage();
-      pdf.addImage(
-        dataUrl,
-        'JPEG',
-        0,
-        position,
-        pdfWidth,
-        renderedHeightMm,
-        undefined,
-        'MEDIUM'
-      );
-      heightLeft -= pdfPageHeight;
-    }
-
-    return pdf;
-  };
-
   const handleDownloadPdf = async () => {
     if (isExporting) return;
     setIsExporting(true);
-    setExportStatusMessage('Optimizing Compact A4 PDF (< 1 MB)...');
-
-    const previousView = viewMode;
-    const previousPreview = isPreviewMode;
-    const previousZoom = zoomMode;
-    if (viewMode === WorkspaceViewMode.DASHBOARD) {
-      setViewMode(WorkspaceViewMode.A4_REPORT);
-    }
-    setZoomMode(100);
-    setIsPreviewMode(true);
+    setExportStatusMessage('Generating Native Vector A4 PDF...');
 
     try {
-      await new Promise((r) => setTimeout(r, 220));
-      const el = sheetRef.current;
-      if (!el) throw new Error('A4 Sheet element not ready');
-
-      el.classList.add('exporting-pdf');
-
-      // Primary crisp pass: ~250KB - 550KB typical size
-      let pdf = await buildCompressedA4Pdf(el, 1.75, 0.82);
-      let pdfBlob = pdf.output('blob');
-
-      // Adaptive safety compression if heavy uploaded logos push size near 1MB
-      if (pdfBlob.size > 950 * 1024) {
-        pdf = await buildCompressedA4Pdf(el, 1.4, 0.72);
-        pdfBlob = pdf.output('blob');
-      }
-
-      if (pdfBlob.size > 980 * 1024) {
-        pdf = await buildCompressedA4Pdf(el, 1.2, 0.65);
-        pdfBlob = pdf.output('blob');
-      }
-
-      el.classList.remove('exporting-pdf');
-
-      const safeName = (report.patient.patientName || 'blank-sheet')
+      const { pdf, sizeKb } = await generateNativeA4Pdf(report);
+      const safeName = (
+        report.patient.patientName ||
+        report.patient.reportNo ||
+        'blank-sheet'
+      )
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-');
       pdf.save(`physical-report-${safeName}-a4.pdf`);
 
-      const sizeKb = Math.max(1, Math.round(pdfBlob.size / 1024));
-      setExportStatusMessage(`A4 PDF Downloaded (${sizeKb} KB)`);
+      setExportStatusMessage(`Native A4 PDF Downloaded (${sizeKb} KB)`);
       setTimeout(() => setExportStatusMessage(null), 3500);
     } catch (err) {
-      console.error('Failed to generate PDF:', err);
+      console.error('Failed to generate native PDF:', err);
       setExportStatusMessage('PDF Export Failed');
       setTimeout(() => setExportStatusMessage(null), 3000);
     } finally {
-      setZoomMode(previousZoom);
-      setIsPreviewMode(previousPreview);
-      if (previousView === WorkspaceViewMode.DASHBOARD) {
-        setViewMode(WorkspaceViewMode.A4_REPORT);
-      }
       setIsExporting(false);
     }
   };
@@ -433,11 +461,18 @@ function PathoLabStudio({
   };
 
   const handleNativePrint = () => {
+    const triggerCleanPrint = () => {
+      hideExternalOverlaysForPrint();
+      window.print();
+      // Safety restore for browsers that do not reliably fire afterprint
+      setTimeout(restoreExternalOverlaysAfterPrint, 1200);
+    };
+
     if (viewMode === WorkspaceViewMode.DASHBOARD) {
       setViewMode(WorkspaceViewMode.A4_REPORT);
-      setTimeout(() => window.print(), 180);
+      setTimeout(triggerCleanPrint, 180);
     } else {
-      window.print();
+      triggerCleanPrint();
     }
   };
 
@@ -751,6 +786,8 @@ function PathoLabStudio({
                 vault={vault}
                 onChange={setReport}
                 onGenerateReport={handleGenerateReportFromDashboard}
+                onDownloadPdf={handleDownloadPdf}
+                isExporting={isExporting}
                 onLoadReportFromScan={handleLoadReportFromScan}
                 onSaveCurrentToVault={handleSaveCurrentToVault}
                 onVaultChange={setVault}
@@ -774,6 +811,8 @@ function PathoLabStudio({
                   vault={vault}
                   onChange={setReport}
                   onGenerateReport={handleGenerateReportFromDashboard}
+                  onDownloadPdf={handleDownloadPdf}
+                  isExporting={isExporting}
                   onLoadReportFromScan={handleLoadReportFromScan}
                   onSaveCurrentToVault={handleSaveCurrentToVault}
                   onVaultChange={setVault}

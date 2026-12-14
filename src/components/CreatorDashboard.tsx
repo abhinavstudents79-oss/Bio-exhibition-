@@ -40,6 +40,7 @@ import {
   Maximize2,
   Minimize2,
   RefreshCw,
+  Download,
 } from 'lucide-react';
 
 interface CreatorDashboardProps {
@@ -47,6 +48,8 @@ interface CreatorDashboardProps {
   vault: PathologyReport[];
   onChange: (updated: PathologyReport) => void;
   onGenerateReport: () => void;
+  onDownloadPdf: () => void;
+  isExporting: boolean;
   onLoadReportFromScan: (loaded: PathologyReport, message: string) => void;
   onSaveCurrentToVault: () => void;
   onVaultChange: (updatedVault: PathologyReport[]) => void;
@@ -123,6 +126,8 @@ export const CreatorDashboard: React.FC<CreatorDashboardProps> = ({
   vault,
   onChange,
   onGenerateReport,
+  onDownloadPdf,
+  isExporting,
   onLoadReportFromScan,
   onSaveCurrentToVault,
   onVaultChange,
@@ -754,7 +759,9 @@ export const CreatorDashboard: React.FC<CreatorDashboardProps> = ({
                   type="button"
                   onClick={() => {
                     const rand = Math.floor(1000 + Math.random() * 9000);
-                    updatePatient({ reportNo: `REP-2026-${rand}` });
+                    updatePatient({
+                      reportNo: `REP-${new Date().getFullYear()}-${rand}`,
+                    });
                   }}
                   className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:underline"
                 >
@@ -1481,10 +1488,20 @@ export const CreatorDashboard: React.FC<CreatorDashboardProps> = ({
             <button
               type="button"
               onClick={onGenerateReport}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[46px] text-sm font-display font-bold text-white bg-[#005493] hover:bg-[#003f70] rounded-lg shadow-sm transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] text-xs font-display font-bold text-slate-900 bg-emerald-400 hover:bg-emerald-500 rounded-lg shadow-xs transition-colors whitespace-nowrap"
             >
               <FileCheck2 className="w-4 h-4" />
-              {isGenerating ? 'Generating...' : 'Generate A4 Report & Save →'}
+              {isGenerating ? 'Generating...' : 'Preview A4 & Save →'}
+            </button>
+
+            <button
+              type="button"
+              disabled={isExporting}
+              onClick={onDownloadPdf}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[46px] text-sm font-display font-bold text-white bg-[#005493] hover:bg-[#003f70] disabled:opacity-60 rounded-lg shadow-sm transition-colors whitespace-nowrap"
+            >
+              <Download className="w-4 h-4" />
+              {isExporting ? 'Generating PDF...' : 'Download A4 PDF'}
             </button>
           </div>
         </div>

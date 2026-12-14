@@ -103,7 +103,17 @@
     overflow: visible !important;
   }
 
-  /* Permanently hide mobile navigation bar, toolbars, drawers, and edit chrome during print */
+  /* Permanently hide mobile navigation bar, toolbars, drawers, edit chrome, and host badges (e.g. Powered by Netlify) during print */
+  html > *:not(head):not(body),
+  body > *:not(#root),
+  body > iframe,
+  iframe,
+  [id*="netlify" i],
+  [class*="netlify" i],
+  [data-netlify-badge],
+  netlify-badge,
+  a[href*="netlify.com" i],
+  a[href*="netlify.app" i],
   .no-print,
   .no-export,
   .mobile-bottom-nav,
@@ -111,9 +121,17 @@
   header {
     display: none !important;
     visibility: hidden !important;
+    opacity: 0 !important;
+    width: 0 !important;
     height: 0 !important;
+    max-width: 0 !important;
+    max-height: 0 !important;
     overflow: hidden !important;
-    position: static !important;
+    clip-path: inset(100%) !important;
+    pointer-events: none !important;
+    position: fixed !important;
+    top: -99999px !important;
+    left: -99999px !important;
   }
 
   /* Reset responsive containers & mobile auto-scale transforms so A4 prints 1:1 without clipping */
